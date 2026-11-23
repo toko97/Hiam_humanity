@@ -75,6 +75,37 @@ async function busy(btn, fn) {
   }
 }
 
+// אישור בתוך המסך במקום חלון קופץ: הכפתור מתחלף ב"בטוח? כן / לא"
+function confirmSwap(btn, question, onYes) {
+  const parent = btn.parentNode;
+  const box = h("span", { class: "confirm" },
+    h("span", {}, question),
+    h("button", { class: "btn small danger", onclick: async (e) => { e.stopPropagation(); await busy(e.currentTarget, onYes); } }, "כן"),
+    h("button", { class: "btn small ghost", onclick: (e) => { e.stopPropagation(); box.replaceWith(btn); } }, "לא"),
+  );
+  parent.replaceChild(box, btn);
+  box.querySelector(".btn.ghost").focus();
+}
+
+// עריכה בתוך המסך במקום prompt()
+function inlineInput({ value = "", placeholder = "", saveLabel = "שמירה", onSave, onCancel }) {
+  const input = h("input", { type: "text", value, placeholder });
+  const save = h("button", { class: "btn primary small", onclick: () => submit() }, saveLabel);
+  const submit = async () => {
+    const v = input.value.trim();
+    if (!v) return input.focus();
+    await busy(save, () => onSave(v));
+  };
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") submit();
+    if (e.key === "Escape") onCancel();
+  });
+  setTimeout(() => { input.focus(); input.select(); });
+  return h("div", { class: "inline-edit" }, input, save, h("button", { class: "btn ghost small", onclick: onCancel }, "ביטול"));
+}
+
+const skeleton = (cls = "") => h("div", { class: `skeleton ${cls}`, "aria-hidden": "true" });
+
 const imgUrl = (file) => `/images/${encodeURIComponent(file)}`;
 const GOAL = 20;
 
@@ -145,7 +176,7 @@ function cardEl(card) {
 }
 
 function coverEl(b) {
-  const d = b.coverDesign || { background: "#2F3E46", text: "#FFFFFF", font: "Secular One" };
+  const d = b.coverDesign || { background: "#4A3226", text: "#F6EBDD", font: "Frank Ruhl Libre" };
   return h("div", { class: "card cover", style: `background:${d.background};color:${d.text};font-family:'${d.font}',sans-serif` },
     b.coverImage && h("div", { class: "img", style: `background-image:url("${imgUrl(b.coverImage)}")` }),
     h("div", { class: "cover-text" },
@@ -231,26 +262,24 @@ function stepTopic() {
   let editing = false;
   const usage = (name) => state.db.cards.filter((c) => c.topic === name).length;
   const grid = h("div", { class: "topic-grid" },
-    state.db.topics.map((t) =>
-      h("button", {
-        class: "topic", style: w.card.topic === t.name ? "border-color:var(--brand);background:var(--soft)" : "",
-        onclick: (e) => {
-          if (e.target.classList.contains("del")) return;
-          w.card.topic = t.name; w.current = null; w.dirty = true;
-          toStep(2);
-        },
-      },
-      usage(t.name) ? h("span", { class: "used", title: "כרטיסים על הנושא" }, icon("check"), usage(t.name)) : null,
-      h("span", {
-        class: "del", title: "מחיקת הנושא",
-        onclick: async () => {
-          if (!confirm(`למחוק את הנושא "${t.name}" מהרשימה?`)) return;
+    state.db.topics.map((t) => {
+      const del = h("button", {
+        class: "del", title: `מחיקת הנושא ${t.name}`, "aria-label": `מחיקת הנושא ${t.name}`,
+        onclick: () => confirmSwap(del, "למחוק?", async () => {
           await api("DELETE", `/api/topics/${t.id}`);
           state.db.topics = state.db.topics.filter((x) => x.id !== t.id);
           render();
+        }),
+      }, icon("x"));
+      return h("div", { class: "topic-wrap" },
+        h("button", {
+          class: `topic ${w.card.topic === t.name ? "on" : ""}`,
+          onclick: () => { w.card.topic = t.name; w.current = null; w.dirty = true; toStep(2); },
         },
-      }, icon("x")),
-      t.name)),
+        usage(t.name) ? h("span", { class: "used", title: "כרטיסים על הנושא" }, icon("check"), usage(t.name)) : null,
+        t.name),
+        del);
+    }),
   );
   const input = h("input", { type: "text", placeholder: "נושא חדש…", style: "max-width:260px" });
   const add = async () => {
@@ -261,20 +290,22 @@ function stepTopic() {
   };
   input.addEventListener("keydown", (e) => e.key === "Enter" && add());
   const theme = state.db.project?.theme || "";
-  const editTheme = async () => {
-    const v = prompt("מה נושא-העל של הפרויקט?", theme);
-    if (!v?.trim() || v.trim() === theme) return;
-    try {
-      state.db.project = await api("PUT", "/api/project", { theme: v.trim() });
-      render();
-    } catch (err) { toast(err.message, true); }
-  };
+  const themeBar = h("div", { class: "theme-bar" });
+  const showTheme = () => themeBar.replaceChildren(
+    h("span", { class: "muted small" }, "נושא הפרויקט"),
+    h("strong", {}, theme),
+    h("button", { class: "btn ghost small", onclick: editTheme }, icon("edit"), "שינוי"),
+  );
+  function editTheme() {
+    themeBar.replaceChildren(inlineInput({
+      value: theme, placeholder: "נושא-העל של הפרויקט",
+      onSave: async (v) => { state.db.project = await api("PUT", "/api/project", { theme: v }); render(); },
+      onCancel: showTheme,
+    }));
+  }
+  showTheme();
   return h("div", { class: "panel stack" },
-    h("div", { class: "theme-bar" },
-      h("span", { class: "muted small" }, "נושא הפרויקט"),
-      h("strong", {}, theme),
-      h("button", { class: "btn ghost small", onclick: editTheme }, "שינוי"),
-    ),
+    themeBar,
     h("h2", {}, "על מה נכתוב היום?"),
     h("p", { class: "muted" }, "היאם בוחרת נושא אחד. סימן ה-V מראה על אילו נושאים כבר יש כרטיס."),
     grid,
@@ -325,12 +356,15 @@ function stepInterview() {
       showQuestion();
       return;
     }
-    qBox.replaceChildren(h("span", { class: "muted" }, "חושב על שאלה…"));
+    qBox.replaceChildren(skeleton("line lg"), skeleton("line sm"));
+    qBox.setAttribute("aria-busy", "true");
     const run = async () => {
-      w.current = await api("POST", "/api/ai/question", { topic: t, transcript: w.card.transcript });
+      try {
+        w.current = await api("POST", "/api/ai/question", { topic: t, transcript: w.card.transcript });
+      } finally { qBox.removeAttribute("aria-busy"); }
       showQuestion();
     };
-    if (btn) await busy(btn, run);
+    if (btn) { await busy(btn, run); if (!w.current) qBox.replaceChildren(h("span", { class: "muted" }, "לא הצלחתי להביא שאלה. אפשר לנסות שוב או לשאול שאלה משלנו.")); }
     else await run().catch((e) => { qBox.replaceChildren(h("span", { class: "muted" }, "לא הצלחתי להביא שאלה.")); toast(e.message, true); });
   }
 
@@ -359,11 +393,17 @@ function stepInterview() {
   const nextBtn = h("button", { class: "btn primary big", onclick: () => record(false) }, "שמירת התשובה", icon("next"));
   const skipBtn = h("button", { class: "btn", onclick: () => record(true) }, "דילוג");
   const otherBtn = h("button", { class: "btn ghost", onclick: (e) => fetchQuestion(e.currentTarget) }, "שאלה אחרת");
+  const ownRow = h("div", { hidden: true });
+  const closeOwn = () => { ownRow.hidden = true; ownRow.replaceChildren(); };
   const ownBtn = h("button", {
     class: "btn ghost",
     onclick: () => {
-      const q = prompt("איזו שאלה לשאול?");
-      if (q?.trim()) { w.current = { question: q.trim(), choices: [] }; showQuestion(); }
+      ownRow.hidden = false;
+      ownRow.replaceChildren(inlineInput({
+        placeholder: "איזו שאלה לשאול?", saveLabel: "לשאול",
+        onSave: (q) => { w.current = { question: q, choices: [] }; showQuestion(); closeOwn(); },
+        onCancel: closeOwn,
+      }));
     },
   }, "שאלה משלנו");
   const readyBtn = h("button", { class: "btn big", onclick: () => toStep(3) }, "יש לי משפט", icon("next"));
@@ -380,6 +420,7 @@ function stepInterview() {
       qBox, notes, choices,
       h("div", { class: "row", style: "align-items:flex-start" }, h("div", { style: "flex:1" }, answer), micButton(answer, (v) => (w.answer = v))),
       h("div", { class: "row" }, nextBtn, skipBtn, otherBtn, ownBtn),
+      ownRow,
     ),
     h("div", { class: "panel" }, h("h3", {}, "מה היאם אמרה עד עכשיו"), transcriptList),
     navRow(readyBtn),
@@ -435,9 +476,13 @@ function stepSentence() {
   const suggestBtn = h("button", {
     class: "btn",
     onclick: (e) => busy(e.currentTarget, async () => {
-      const r = await api("POST", "/api/ai/sentences", { topic: w.card.topic, transcript: w.card.transcript });
-      w.sentenceOptions = r.options;
-      showOptions();
+      const prev = [...optionsBox.childNodes];
+      optionsBox.replaceChildren(skeleton("block"), skeleton("block"), skeleton("block"));
+      try {
+        const r = await api("POST", "/api/ai/sentences", { topic: w.card.topic, transcript: w.card.transcript });
+        w.sentenceOptions = r.options;
+        showOptions();
+      } catch (err) { optionsBox.replaceChildren(...prev); throw err; }
     }),
   }, w.sentenceOptions ? "הצעות נוספות" : "הצעות ניסוח מהמילים שלה");
 
@@ -520,10 +565,14 @@ function stepDesign() {
     if (!w.generated.length) thumbs.replaceChildren(h("span", { class: "muted small" }, "התמונות שייווצרו יופיעו כאן, והיאם תבחר אחת."));
   }
   async function generate(promptText, btn) {
+    const placeholder = skeleton("thumb-sk");
+    thumbs.prepend(placeholder);
     await busy(btn, async () => {
-      const im = await api("POST", "/api/images/generate", { prompt: promptText, style: w.style });
-      w.generated.unshift(im);
-      w.card.image = im;
+      try {
+        const im = await api("POST", "/api/images/generate", { prompt: promptText, style: w.style });
+        w.generated.unshift(im);
+        w.card.image = im;
+      } finally { placeholder.remove(); }
       renderThumbs(); refresh();
     });
   }
@@ -541,8 +590,10 @@ function stepDesign() {
   const ideasBtn = h("button", {
     class: "btn primary",
     onclick: (e) => busy(e.currentTarget, async () => {
-      w.ideas = await api("POST", "/api/ai/design", { topic: w.card.topic, quote: w.card.quote, style: w.style });
-      renderIdeas();
+      ideasBox.replaceChildren(skeleton("idea-sk"), skeleton("idea-sk"), skeleton("idea-sk"));
+      try {
+        w.ideas = await api("POST", "/api/ai/design", { topic: w.card.topic, quote: w.card.quote, style: w.style });
+      } finally { renderIdeas(); }
     }),
   }, "רעיונות לתמונה");
   const custom = h("textarea", {
@@ -697,18 +748,17 @@ function viewCards() {
           h("span", { class: `badge ${c.status === "approved" ? "ok" : ""}` }, c.status === "approved" ? "מאושר" : "טיוטה"),
           h("span", { class: "muted small" }, new Date(c.createdAt).toLocaleDateString("he-IL")),
           h("div", { class: "spacer" }),
-          h("button", { class: "btn ghost small", onclick: () => { state.wiz = newWizard(structuredClone(c), 4); go("new"); } }, "עריכה"),
-          c.image && h("a", { class: "btn ghost small", href: imgUrl(c.image.file), download: `${c.topic}.png` }, "הורדת התמונה"),
+          h("button", { class: "btn ghost small", onclick: () => { state.wiz = newWizard(structuredClone(c), 4); go("new"); } }, icon("edit"), "עריכה"),
+          c.image && h("a", { class: "btn ghost small", href: imgUrl(c.image.file), download: `${c.topic}.png` }, icon("download"), "תמונה"),
           h("button", {
-            class: "btn ghost small", style: "color:var(--danger)",
-            onclick: async () => {
-              if (!confirm("למחוק את הכרטיס? אי אפשר לבטל.")) return;
+            class: "btn ghost small danger",
+            onclick: (e) => confirmSwap(e.currentTarget, "למחוק לתמיד?", async () => {
               await api("DELETE", `/api/cards/${c.id}`);
               state.db.cards = state.db.cards.filter((x) => x.id !== c.id);
               state.db.booklet.order = state.db.booklet.order.filter((id) => id !== c.id);
               render();
-            },
-          }, "מחיקה"),
+            }),
+          }, icon("trash"), "מחיקה"),
         )))),
   );
 }
@@ -721,7 +771,7 @@ function bookletCards() {
 
 function viewBooklet() {
   const b = state.db.booklet;
-  b.coverDesign ??= { background: "#2F3E46", text: "#FFFFFF", font: "Secular One" };
+  b.coverDesign ??= { background: "#4A3226", text: "#F6EBDD", font: "Frank Ruhl Libre" };
   const coverBox = h("div", { style: "max-width:300px" });
   const refreshCover = () => coverBox.replaceChildren(coverEl(b));
   let saveTimer;

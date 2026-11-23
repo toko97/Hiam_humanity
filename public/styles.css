@@ -1,12 +1,9 @@
 /* =========================================================
-   המילים שלי – מערכת עיצוב
-   שלושה כיוונים חזותיים כערכות טוקנים: earth / night / air
-   (data-theme על <html>). כל הרכיבים קוראים רק טוקנים.
+   המילים שלי – מערכת עיצוב "חם ואדמתי"
+   כל הצבעים, הצללים והגופנים מוגדרים כטוקנים כאן למעלה.
    ========================================================= */
 
-/* ---------- earth: חם ואדמתי (ברירת מחדל) ---------- */
-:root,
-:root[data-theme="earth"] {
+:root {
   --bg-base: #EDE3D3;
   --bg-mesh:
     radial-gradient(60vw 55vh at 92% -8%, rgb(226 160 118 / .55), transparent 70%),
@@ -20,9 +17,9 @@
   --line: rgb(92 64 40 / .13);
   --line-strong: rgb(92 64 40 / .24);
   --ink: #2B221C;
-  --muted: #7A6A5C;
+  --muted: #5F5044;
   --brand: #A9502F;
-  --brand-hi: #C8704C;
+  --brand-hi: #B05836;
   --brand-ink: #FFF7F0;
   --soft: rgb(169 80 47 / .10);
   --sh: 24 45% 22%;
@@ -33,68 +30,6 @@
   --font-head: "Frank Ruhl Libre", serif;
   --head-weight: 800;
   --font-body: "IBM Plex Sans Hebrew", "Assistant", sans-serif;
-  color-scheme: light;
-}
-
-/* ---------- night: עמוק וזוהר ---------- */
-:root[data-theme="night"] {
-  --bg-base: #0F1422;
-  --bg-mesh:
-    radial-gradient(55vw 50vh at 88% -6%, rgb(222 142 84 / .30), transparent 70%),
-    radial-gradient(50vw 60vh at -4% 45%, rgb(52 150 138 / .24), transparent 70%),
-    radial-gradient(70vw 50vh at 50% 115%, rgb(170 86 98 / .22), transparent 70%);
-  --grain-opacity: .35;
-  --surface: rgb(26 33 52 / .58);
-  --surface-solid: #1A2134;
-  --surface-sunk: rgb(10 14 26 / .55);
-  --edge: rgb(255 255 255 / .07);
-  --line: rgb(220 228 255 / .09);
-  --line-strong: rgb(220 228 255 / .18);
-  --ink: #EEE8DE;
-  --muted: #98A1B4;
-  --brand: #E3A15A;
-  --brand-hi: #F1BD7D;
-  --brand-ink: #1E1408;
-  --soft: rgb(227 161 90 / .14);
-  --sh: 228 60% 4%;
-  --glow: rgb(227 161 90 / .32);
-  --warn: rgb(227 161 90 / .14);
-  --warn-ink: #F2CF9F;
-  --danger: #E57B70;
-  --font-head: "Suez One", serif;
-  --head-weight: 400;
-  --font-body: "Rubik", sans-serif;
-  color-scheme: dark;
-}
-
-/* ---------- air: בהיר ואוורירי ---------- */
-:root[data-theme="air"] {
-  --bg-base: #F8F6F2;
-  --bg-mesh:
-    radial-gradient(50vw 45vh at 100% 0%, rgb(255 205 182 / .55), transparent 70%),
-    radial-gradient(45vw 50vh at 0% 8%, rgb(188 222 214 / .6), transparent 70%),
-    radial-gradient(60vw 40vh at 40% 110%, rgb(236 222 200 / .55), transparent 70%);
-  --grain-opacity: .12;
-  --surface: rgb(255 255 255 / .74);
-  --surface-solid: #FFFFFF;
-  --surface-sunk: #FFFFFF;
-  --edge: rgb(255 255 255 / .95);
-  --line: rgb(30 50 60 / .09);
-  --line-strong: rgb(30 50 60 / .18);
-  --ink: #1D2A30;
-  --muted: #6C7A80;
-  --brand: #2C5F5A;
-  --brand-hi: #3F7C76;
-  --brand-ink: #F4FBFA;
-  --soft: rgb(44 95 90 / .08);
-  --sh: 190 25% 30%;
-  --glow: rgb(255 190 160 / .45);
-  --warn: rgb(240 196 120 / .2);
-  --warn-ink: #6B4E14;
-  --danger: #B04A42;
-  --font-head: "Rubik", sans-serif;
-  --head-weight: 600;
-  --font-body: "Assistant", sans-serif;
   color-scheme: light;
 }
 
@@ -173,7 +108,7 @@ p { text-wrap: pretty; max-width: 65ch; }
   background: var(--surface-sunk); border: 1px solid var(--line);
 }
 .tab {
-  border: 0; background: transparent; padding: 9px 20px; border-radius: 999px; font-weight: 600; color: var(--muted);
+  min-height: 44px; border: 0; background: transparent; padding: 9px 20px; border-radius: 999px; font-weight: 600; color: var(--muted);
   transition: color .2s var(--ease), background .2s var(--ease);
 }
 .tab:hover { color: var(--ink); }
@@ -223,6 +158,8 @@ main { max-width: 1240px; margin: 0 auto; padding: 28px 24px 64px; }
 .btn.ghost { border-color: transparent; background: transparent; box-shadow: none; color: var(--brand); }
 .btn.ghost:hover { background: var(--soft); transform: none; }
 .btn.danger { color: var(--danger); }
+.btn.danger:hover { border-color: var(--danger); }
+.btn.ghost.danger:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); }
 .btn:disabled { opacity: .45; cursor: default; transform: none; }
 .btn.big { font-size: 21px; padding: 15px 28px; min-height: 60px; border-radius: var(--r-lg); }
 .btn.small { min-height: 42px; padding: 8px 14px; }
@@ -248,6 +185,31 @@ textarea { min-height: 112px; resize: vertical; line-height: 1.5; }
 ::placeholder { color: var(--muted); opacity: .8; }
 label.field { display: block; font-weight: 600; }
 label.field > span { display: block; margin-bottom: 8px; }
+
+/* ---------- אישור ועריכה בתוך המסך ---------- */
+.confirm {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 4px 4px 4px; font-weight: 600; font-size: 16px;
+  animation: rise .2s var(--ease) both;
+}
+.confirm > span { padding-inline: 6px; }
+.inline-edit { display: flex; gap: 8px; align-items: center; flex: 1; flex-wrap: wrap; animation: rise .2s var(--ease) both; }
+.inline-edit input { flex: 1; min-width: 200px; }
+
+/* ---------- טעינה: שלד בצורת התוכן ---------- */
+.skeleton {
+  border-radius: var(--r-md);
+  background:
+    linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .55) 50%, transparent 70%) 0 0 / 200% 100%,
+    color-mix(in srgb, var(--brand) 9%, var(--surface-sunk));
+  animation: shimmer 1.4s linear infinite;
+}
+.skeleton.line { height: 30px; margin: 6px 0; }
+.skeleton.line.lg { width: 78%; height: 38px; }
+.skeleton.line.sm { width: 46%; height: 22px; margin-top: 14px; }
+.skeleton.block { height: 92px; border-radius: var(--r-lg); }
+.skeleton.thumb-sk { width: 92px; aspect-ratio: 2 / 3; }
+.skeleton.idea-sk { height: 168px; border-radius: var(--r-lg); }
+@keyframes shimmer { to { background-position: -200% 0, 0 0; } }
 
 /* ---------- שלבים ---------- */
 .steps {
@@ -295,11 +257,21 @@ label.field > span { display: block; margin-bottom: 8px; }
   position: absolute; top: 8px; left: 10px; display: inline-flex; align-items: center; gap: 3px;
   font-size: 13px; color: var(--brand); font-weight: 700; font-variant-numeric: tabular-nums;
 }
-.topic .del {
-  position: absolute; top: 6px; right: 8px; border: 0; background: none; color: var(--muted); display: none; padding: 4px;
+.topic.on { border-color: var(--brand); background: linear-gradient(var(--soft), var(--soft)), var(--surface-sunk); }
+.topic-wrap { position: relative; display: grid; }
+.topic-wrap .del {
+  position: absolute; top: 6px; right: 6px; width: 34px; height: 34px; display: none; place-items: center;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surface-solid); color: var(--danger);
 }
-.topic-grid.editing .del { display: block; }
+.topic-grid.editing .del { display: grid; }
 .topic-grid.editing .topic { border-style: dashed; }
+.topic-wrap .confirm {
+  position: absolute; inset: 4px; z-index: 1;
+  display: grid; grid-template-columns: 1fr 1fr; align-content: center; gap: 6px; padding: 8px;
+  background: var(--surface-solid); border-radius: calc(var(--r-lg) - 3px); box-shadow: var(--shadow-2);
+}
+.topic-wrap .confirm > span { grid-column: 1 / -1; text-align: center; }
+.topic-wrap .confirm .btn { min-height: 40px; padding: 6px; }
 
 /* ---------- שיחה ---------- */
 .question {

@@ -140,9 +140,9 @@ app.put("/api/booklet", wrap(async (req, res) => {
   if (b.coverDesign !== undefined) {
     const d = b.coverDesign || {};
     db.booklet.coverDesign = {
-      background: HEX.test(d.background) ? d.background : "#2F3E46",
-      text: HEX.test(d.text) ? d.text : "#FFFFFF",
-      font: FONTS.includes(d.font) ? d.font : "Secular One",
+      background: HEX.test(d.background) ? d.background : "#4A3226",
+      text: HEX.test(d.text) ? d.text : "#F6EBDD",
+      font: FONTS.includes(d.font) ? d.font : "Frank Ruhl Libre",
     };
   }
   await store.save();
