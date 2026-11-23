@@ -18,6 +18,29 @@ function h(tag, attrs = {}, ...children) {
   return el;
 }
 
+// אייקונים בקו אחיד (SVG פנימי, בלי אימוג'י)
+const ICONS = {
+  check: '<path d="M5 12.5l4.2 4.2L19 7"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/>',
+  stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/>',
+  star: '<path d="M12 4l2.3 4.9 5.2.6-3.9 3.6 1.1 5.2L12 15.7l-4.7 2.6 1.1-5.2-3.9-3.6 5.2-.6z"/>',
+  up: '<path d="M6 14l6-6 6 6"/>',
+  down: '<path d="M6 10l6 6 6-6"/>',
+  next: '<path d="M14 6l-6 6 6 6"/>',
+  back: '<path d="M10 6l6 6-6 6"/>',
+  pause: '<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/>',
+  sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/>',
+  download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/>',
+  trash: '<path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/>',
+};
+function icon(name) {
+  const t = document.createElement("template");
+  t.innerHTML = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+  return t.content.firstChild;
+}
+
 async function api(method, url, body) {
   const res = await fetch(url, {
     method,
@@ -196,7 +219,7 @@ async function toStep(n) {
 function navRow(...extra) {
   const w = state.wiz;
   return h("div", { class: "row", style: "margin-top:24px" },
-    w.step > 1 && h("button", { class: "btn ghost", onclick: () => toStep(w.step - 1) }, "→ חזרה"),
+    w.step > 1 && h("button", { class: "btn ghost", onclick: () => toStep(w.step - 1) }, icon("back"), "חזרה"),
     h("div", { class: "spacer" }),
     ...extra,
   );
@@ -217,7 +240,7 @@ function stepTopic() {
           toStep(2);
         },
       },
-      usage(t.name) ? h("span", { class: "used" }, `✓ ${usage(t.name)}`) : null,
+      usage(t.name) ? h("span", { class: "used", title: "כרטיסים על הנושא" }, icon("check"), usage(t.name)) : null,
       h("span", {
         class: "del", title: "מחיקת הנושא",
         onclick: async () => {
@@ -226,7 +249,7 @@ function stepTopic() {
           state.db.topics = state.db.topics.filter((x) => x.id !== t.id);
           render();
         },
-      }, "×"),
+      }, icon("x")),
       t.name)),
   );
   const input = h("input", { type: "text", placeholder: "נושא חדש…", style: "max-width:260px" });
@@ -253,7 +276,7 @@ function stepTopic() {
       h("button", { class: "btn ghost small", onclick: editTheme }, "שינוי"),
     ),
     h("h2", {}, "על מה נכתוב היום?"),
-    h("p", { class: "muted" }, "היאם בוחרת נושא אחד. ✓ מסמן נושאים שכבר יש עליהם כרטיס."),
+    h("p", { class: "muted" }, "היאם בוחרת נושא אחד. סימן ה-V מראה על אילו נושאים כבר יש כרטיס."),
     grid,
     h("div", { class: "row" },
       input, h("button", { class: "btn", onclick: add }, "הוספת נושא"),
@@ -288,7 +311,7 @@ function stepInterview() {
       }, ch)),
     );
     notes.replaceChildren(
-      c.pause_suggested ? h("div", { class: "note pause" }, "💛 אולי זה רגע טוב לעצור, לשאול את היאם איך היא מרגישה, ולהחליט יחד אם להמשיך.") : "",
+      c.pause_suggested ? h("div", { class: "note pause" }, icon("pause"), "אולי זה רגע טוב לעצור, לשאול את היאם איך היא מרגישה, ולהחליט יחד אם להמשיך.") : "",
       c.note_for_guide ? h("div", { class: "note" }, `למדריך: ${c.note_for_guide}`) : "",
     );
     readyBtn.classList.toggle("primary", Boolean(c.ready_to_write));
@@ -327,13 +350,13 @@ function stepInterview() {
       ...w.card.transcript.map((x, i) => h("li", {},
         h("div", { class: "row" },
           h("div", { style: "flex:1" }, h("div", { class: "q" }, x.q), h("div", { class: "a" }, x.a || "(דילגה)")),
-          h("button", { class: "btn ghost small", title: "מחיקה", onclick: () => { w.card.transcript.splice(i, 1); w.dirty = true; renderTranscript(); } }, "×"),
+          h("button", { class: "btn ghost small", title: "מחיקה", onclick: () => { w.card.transcript.splice(i, 1); w.dirty = true; renderTranscript(); } }, icon("x")),
         ))),
     );
     if (!w.card.transcript.length) transcriptList.replaceChildren(h("li", { class: "muted" }, "התשובות יופיעו כאן."));
   }
 
-  const nextBtn = h("button", { class: "btn primary big", onclick: () => record(false) }, "שמירת התשובה ←");
+  const nextBtn = h("button", { class: "btn primary big", onclick: () => record(false) }, "שמירת התשובה", icon("next"));
   const skipBtn = h("button", { class: "btn", onclick: () => record(true) }, "דילוג");
   const otherBtn = h("button", { class: "btn ghost", onclick: (e) => fetchQuestion(e.currentTarget) }, "שאלה אחרת");
   const ownBtn = h("button", {
@@ -343,7 +366,7 @@ function stepInterview() {
       if (q?.trim()) { w.current = { question: q.trim(), choices: [] }; showQuestion(); }
     },
   }, "שאלה משלנו");
-  const readyBtn = h("button", { class: "btn big", onclick: () => toStep(3) }, "יש לי משפט ←");
+  const readyBtn = h("button", { class: "btn big", onclick: () => toStep(3) }, "יש לי משפט", icon("next"));
 
   setTimeout(() => {
     renderTranscript();
@@ -378,11 +401,11 @@ function micButton(target, onValue) {
       onValue(target.value);
     };
     rec.onerror = () => toast("ההכתבה לא עבדה. אפשר להקליד.", true);
-    rec.onend = () => { rec = null; btn.classList.remove("listening"); btn.textContent = "🎤 הכתבה"; };
+    rec.onend = () => { rec = null; btn.classList.remove("listening"); btn.replaceChildren(icon("mic"), "הכתבה"); };
     rec.start();
     btn.classList.add("listening");
-    btn.textContent = "⏹ עצירה";
-  } }, "🎤 הכתבה");
+    btn.replaceChildren(icon("stop"), "עצירה");
+  } }, icon("mic"), "הכתבה");
   return btn;
 }
 
@@ -440,7 +463,7 @@ function stepSentence() {
     navRow(h("button", {
       class: "btn primary big",
       onclick: () => (w.card.quote.trim() ? toStep(4) : toast("קודם כותבים משפט.")),
-    }, "לעיצוב ←")),
+    }, "לעיצוב", icon("next"))),
   );
 }
 
@@ -570,7 +593,7 @@ function stepDesign() {
       ...order.map((f) => h("button", {
         class: `font-btn ${d.font === f ? "on" : ""}`, style: `font-family:'${f}'`, title: f,
         onclick: () => { d.font = f; renderFonts(); refresh(); },
-      }, w.card.topic || "אני", suggested.has(f) ? " ★" : "")),
+      }, w.card.topic || "אני", suggested.has(f) ? icon("star") : "")),
     );
   }
   const size = h("input", {
@@ -619,7 +642,7 @@ function stepDesign() {
     ),
     navRow(
       h("button", { class: "btn", onclick: (e) => busy(e.currentTarget, async () => { await saveCard(); toast("נשמר"); }) }, "שמירה"),
-      h("button", { class: "btn primary big", onclick: () => toStep(5) }, "לאישור ←"),
+      h("button", { class: "btn primary big", onclick: () => toStep(5) }, "לאישור", icon("next")),
     ),
   );
 }
@@ -642,11 +665,11 @@ function stepApprove() {
         class: "btn primary big",
         onclick: (e) => busy(e.currentTarget, async () => {
           await saveCard({ status: "approved" });
-          toast("✓ הכרטיס אושר ונוסף לחוברת");
+          toast("הכרטיס אושר ונוסף לחוברת");
           state.wiz = null;
           go("cards");
         }),
-      }, "✓ היאם מאשרת"),
+      }, icon("check"), "היאם מאשרת"),
     ),
   );
 }
@@ -660,11 +683,14 @@ function viewCards() {
       h("div", { class: "row" },
         h("h2", {}, "הכרטיסים של היאם"), h("div", { class: "spacer" }),
         h("button", { class: "btn primary", onclick: () => { state.wiz = newWizard(); go("new"); } }, "+ כרטיס חדש")),
-      h("div", {}, `${approved} כרטיסים מאושרים מתוך יעד של ${GOAL}`),
+      h("div", { class: "progress-label" }, h("strong", {}, approved), h("span", { class: "muted" }, `כרטיסים מאושרים, מתוך יעד של ${GOAL}`)),
       h("div", { class: "progress" }, h("div", { style: `width:${Math.min(100, (approved / GOAL) * 100)}%` })),
     ),
     cards.length === 0
-      ? h("p", { class: "muted" }, "עוד אין כרטיסים. מתחילים ב\"כרטיס חדש\".")
+      ? h("div", { class: "empty" },
+        h("h3", {}, "עוד אין כרטיסים"),
+        h("p", { style: "margin:0" }, "כל כרטיס מתחיל בנושא אחד ובשיחה קצרה."),
+        h("button", { class: "btn primary", onclick: () => { state.wiz = newWizard(); go("new"); } }, "ליצירת הכרטיס הראשון"))
       : h("div", { class: "gallery" }, cards.map((c) => h("div", { class: "gallery-item" },
         cardEl(c),
         h("div", { class: "meta" },
@@ -715,8 +741,8 @@ function viewBooklet() {
       h("div", { class: "mini" }, cardEl(c)),
       h("div", {}, h("b", {}, c.topic), h("div", { class: "small muted" }, c.quote.slice(0, 60) + (c.quote.length > 60 ? "…" : ""))),
       h("div", { class: "row", style: "gap:6px" },
-        h("button", { class: "arrow", title: "למעלה", disabled: i === 0, onclick: () => move(c.id, -1) }, "▲"),
-        h("button", { class: "arrow", title: "למטה", disabled: i === cards.length - 1, onclick: () => move(c.id, 1) }, "▼")),
+        h("button", { class: "arrow", title: "למעלה", disabled: i === 0, onclick: () => move(c.id, -1) }, icon("up")),
+        h("button", { class: "arrow", title: "למטה", disabled: i === cards.length - 1, onclick: () => move(c.id, 1) }, icon("down"))),
     )));
     if (!cards.length) list.replaceChildren(h("li", { class: "muted" }, "אין עדיין כרטיסים בחוברת."));
   }

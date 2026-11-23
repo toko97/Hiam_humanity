@@ -3,16 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="סטודיו לכתיבת השקפת עולם ועיצוב כרטיסים, לסדנת מחשבים פרטנית">
   <title>המילים שלי – סטודיו כרטיסים</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23A9502F'/%3E%3Cpath d='M9 22c3-1 5-4 6-8 1 4 3 7 8 8' fill='none' stroke='%23FFF7F0' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='9.5' r='2.2' fill='%23FFF7F0'/%3E%3C/svg%3E">
+  <script>
+    // ערכת העיצוב נקבעת לפני הציור הראשון, כדי שלא יהיה הבהוב
+    (function () {
+      var p = new URLSearchParams(location.search).get("theme");
+      var t = p;
+      try { if (p) localStorage.setItem("theme", p); else t = localStorage.getItem("theme"); } catch (e) {}
+      if (t === "earth" || t === "night" || t === "air") document.documentElement.dataset.theme = t;
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Assistant:wght@400;700&family=David+Libre:wght@500&family=Frank+Ruhl+Libre:wght@500&family=Heebo:wght@400;600;800&family=Karantina:wght@700&family=Rubik:wght@400;600&family=Secular+One&family=Suez+One&family=Varela+Round&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Assistant:wght@400;600;700&family=David+Libre:wght@500&family=Frank+Ruhl+Libre:wght@500;700;800&family=Heebo:wght@400;600;800&family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&family=Karantina:wght@700&family=Rubik:wght@400;500;600&family=Secular+One&family=Suez+One&family=Varela+Round&display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="topbar no-print">
-    <h1>המילים שלי</h1>
-    <nav>
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 17c3-1 5-4 6-8 1 4 3 7 10 8"/><circle cx="10" cy="5" r="1.6" fill="currentColor" stroke="none"/></svg>
+      </span>
+      <h1>המילים שלי</h1>
+    </div>
+    <nav aria-label="ניווט ראשי">
       <button data-view="new" class="tab">כרטיס חדש</button>
       <button data-view="cards" class="tab">הכרטיסים</button>
       <button data-view="booklet" class="tab">החוברת</button>
