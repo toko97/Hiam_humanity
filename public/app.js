@@ -106,7 +106,9 @@ function inlineInput({ value = "", placeholder = "", saveLabel = "שמירה", o
 
 const skeleton = (cls = "") => h("div", { class: `skeleton ${cls}`, "aria-hidden": "true" });
 
-const imgUrl = (file) => `/images/${encodeURIComponent(file)}`;
+// בגרסת ההדגמה (דף ב-claude.ai) התמונות נשמרות בדפדפן ולא בשרת
+const imgUrl = (file) => window.DEMO_IMG?.(file) ?? `/images/${encodeURIComponent(file)}`;
+const isDemo = () => Boolean(state.status?.demo);
 const GOAL = 20;
 
 // ---------- מצב ----------
@@ -429,7 +431,7 @@ function stepInterview() {
 
 function micButton(target, onValue) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return null;
+  if (!SR || isDemo()) return null;
   let rec = null;
   const btn = h("button", { class: "btn mic", title: "הכתבה בקול", onclick: () => {
     if (rec) { rec.stop(); return; }
@@ -749,7 +751,7 @@ function viewCards() {
           h("span", { class: "muted small" }, new Date(c.createdAt).toLocaleDateString("he-IL")),
           h("div", { class: "spacer" }),
           h("button", { class: "btn ghost small", onclick: () => { state.wiz = newWizard(structuredClone(c), 4); go("new"); } }, icon("edit"), "עריכה"),
-          c.image && h("a", { class: "btn ghost small", href: imgUrl(c.image.file), download: `${c.topic}.png` }, icon("download"), "תמונה"),
+          c.image && !isDemo() && h("a", { class: "btn ghost small", href: imgUrl(c.image.file), download: `${c.topic}.png` }, icon("download"), "תמונה"),
           h("button", {
             class: "btn ghost small danger",
             onclick: (e) => confirmSwap(e.currentTarget, "למחוק לתמיד?", async () => {
@@ -835,9 +837,11 @@ function viewBooklet() {
       h("div", { class: "row" },
         h("h2", {}, "סדר הכרטיסים"), h("div", { class: "spacer" }),
         h("label", { class: "row small" }, h("input", { type: "checkbox", checked: state.approvedOnly, onchange: (e) => { state.approvedOnly = e.target.checked; renderList(); } }), "רק כרטיסים מאושרים"),
-        h("button", { class: "btn primary", onclick: (e) => busy(e.currentTarget, printBooklet) }, "הפקת PDF"),
+        !isDemo() && h("button", { class: "btn primary", onclick: (e) => busy(e.currentTarget, printBooklet) }, "הפקת PDF"),
       ),
-      h("p", { class: "muted small" }, "היאם קובעת את הסדר בעזרת החצים. בחלון ההדפסה בוחרים \"שמירה כ-PDF\"."),
+      h("p", { class: "muted small" }, isDemo()
+        ? "היאם קובעת את הסדר בעזרת החצים. הפקת PDF זמינה בתוכנה שבמחשב."
+        : "היאם קובעת את הסדר בעזרת החצים. בחלון ההדפסה בוחרים \"שמירה כ-PDF\"."),
       list,
     ),
   );
@@ -867,7 +871,8 @@ async function printBooklet() {
     return;
   }
   const missing = [];
-  if (!state.status.claude) missing.push("אין מפתח ל-Claude: השאלות יהיו קבועות ובלי הצעות ניסוח.");
+  if (state.status.demo) missing.push("גרסת הדגמה: השאלות, ההצעות והתמונות הן דוגמאות, והכל נשמר רק בדפדפן הזה. לא להכניס כאן תוכן אמיתי של היאם.");
+  if (!state.status.claude && !state.status.demo) missing.push("אין מפתח ל-Claude: השאלות יהיו קבועות ובלי הצעות ניסוח.");
   if (!state.status.images) missing.push("אין מפתח ליצירת תמונות: אפשר להעלות תמונות מהמחשב.");
   const banner = document.getElementById("banner");
   if (missing.length) { banner.textContent = missing.join(" "); banner.hidden = false; }

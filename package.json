@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "start": "node --env-file-if-exists=.env server/index.js",
-    "dev": "node -e \"const fs=require('fs');fs.existsSync('.env')||fs.copyFileSync('.env.example','.env')\" && node --watch --env-file-if-exists=.env server/index.js"
+    "dev": "node -e \"const fs=require('fs');fs.existsSync('.env')||fs.copyFileSync('.env.example','.env')\" && node --watch --env-file-if-exists=.env server/index.js",
+    "build:demo": "node scripts/build-demo.mjs"
   },
   "engines": {
     "node": ">=22"

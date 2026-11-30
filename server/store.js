@@ -58,3 +58,4 @@ export function save() {
 export function newId() {
   return randomUUID();
 }
+export { EMPTY_DB as emptyDb };

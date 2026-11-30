@@ -86,7 +86,7 @@ p { text-wrap: pretty; max-width: 65ch; }
 .topbar {
   display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
   padding: 12px clamp(16px, 4vw, 40px);
-  position: sticky; top: 0; z-index: var(--z-top);
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: var(--z-top);
   background: var(--surface);
   backdrop-filter: blur(20px) saturate(1.3); -webkit-backdrop-filter: blur(20px) saturate(1.3);
   border-bottom: 1px solid var(--line);
@@ -108,13 +108,20 @@ p { text-wrap: pretty; max-width: 65ch; }
   background: var(--surface-sunk); border: 1px solid var(--line);
 }
 .tab {
-  min-height: 44px; border: 0; background: transparent; padding: 9px 20px; border-radius: 999px; font-weight: 600; color: var(--muted);
+  min-height: 44px; white-space: nowrap; border: 0; background: transparent; padding: 9px 20px; border-radius: 999px; font-weight: 600; color: var(--muted);
   transition: color .2s var(--ease), background .2s var(--ease);
 }
 .tab:hover { color: var(--ink); }
 .tab[aria-current="page"] {
   background: var(--brand); color: var(--brand-ink);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .25), 0 4px 12px -4px var(--glow);
+}
+
+@media (max-width: 520px) {
+  .topbar { padding-block: 10px; }
+  .topbar h1 { font-size: 24px; }
+  .topbar nav { width: 100%; justify-content: space-between; }
+  .tab { padding: 8px 14px; font-size: 16px; }
 }
 
 .banner {
@@ -243,7 +250,7 @@ label.field > span { display: block; margin-bottom: 8px; }
 .theme-bar strong { font-size: 24px; color: var(--brand); font-family: var(--font-head); font-weight: var(--head-weight); }
 
 /* ---------- נושאים ---------- */
-.topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; }
+.topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 12px; }
 .topic {
   position: relative; min-height: 92px; display: grid; place-items: center;
   border: 1px solid var(--line); background: var(--surface-sunk); border-radius: var(--r-lg);
@@ -427,9 +434,9 @@ details.section[open] > summary::after { transform: rotate(135deg); }
 .card.layout-top .text-wrap { flex: 1; padding: 5cqw 7cqw; }
 .card.layout-full .img { position: absolute; inset: 0; }
 .card.layout-full .text-wrap { position: absolute; inset: auto 5cqw 5cqw 5cqw; padding: 5cqw; border-radius: 4cqw; }
-.card.layout-frame { padding: 7cqw; }
-.card.layout-frame .img { flex: 0 0 55%; border-radius: 3cqw; }
-.card.layout-frame .text-wrap { flex: 1; padding: 4cqw 2cqw 0; }
+/* המסגרת נבנית משוליים של הילדים: ריפוד על הכרטיס עצמו היה מקטין את יחידות ה-cqw שלהם */
+.card.layout-frame .img { flex: 0 0 52%; margin: 7cqw 7cqw 0; border-radius: 3cqw; }
+.card.layout-frame .text-wrap { flex: 1; padding: 4cqw 9cqw 6cqw; }
 .card.cover { justify-content: center; align-items: center; text-align: center; }
 .card.cover .img { position: absolute; inset: 0; opacity: .45; }
 .card.cover .cover-text { position: relative; padding: 8cqw; }
@@ -503,7 +510,8 @@ details.section[open] > summary::after { transform: rotate(135deg); }
   main > * > *:nth-child(3) { animation-delay: .1s; }
   main > * > *:nth-child(4) { animation-delay: .15s; }
 }
-@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+/* רק תזוזה, בלי שקיפות: הדף נראה שלם גם בפריים הראשון */
+@keyframes rise { from { transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 /* ---------- הדפסה (PDF) ---------- */
