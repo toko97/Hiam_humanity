@@ -17,7 +17,19 @@ const [html, css, app, mock] = await Promise.all([
 const fontsLink = html.match(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]+>/)[0];
 const body = html.slice(html.indexOf("<body>") + 6, html.indexOf('<script type="module"')).trim();
 
+// הרקעים: בדף ההדגמה משתמשים בתמונות הקטנות בלבד, מוטמעות בדף
+const backgrounds = JSON.parse(await read("public/backgrounds/backgrounds.json").catch(() => "[]"));
+const backgroundImages = {};
+for (const b of backgrounds) {
+  const data = await fs.readFile(path.join(root, "public", b.thumb));
+  const url = `data:image/jpeg;base64,${data.toString("base64")}`;
+  backgroundImages[b.file] = url;
+  backgroundImages[b.thumb] = url;
+}
+
 const config = {
+  backgrounds,
+  backgroundImages,
   status: {
     imageProvider: "demo",
     defaultStyle: DEFAULT_STYLE,

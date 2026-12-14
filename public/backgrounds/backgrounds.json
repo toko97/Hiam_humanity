@@ -1,0 +1,182 @@
+[
+ {
+  "id": "sea-deep",
+  "file": "backgrounds/sea-deep.jpg",
+  "thumb": "backgrounds/thumbs/sea-deep.jpg",
+  "name": "גלים כחולים",
+  "group": "ים וחול",
+  "background": "#ECDEC0",
+  "text": "#2E2620",
+  "accent": "#1F6F8B"
+ },
+ {
+  "id": "sea-dawn",
+  "file": "backgrounds/sea-dawn.jpg",
+  "thumb": "backgrounds/thumbs/sea-dawn.jpg",
+  "name": "ים בזריחה",
+  "group": "ים וחול",
+  "background": "#F0C1A1",
+  "text": "#2E2620",
+  "accent": "#C0614A"
+ },
+ {
+  "id": "sea-calm",
+  "file": "backgrounds/sea-calm.jpg",
+  "thumb": "backgrounds/thumbs/sea-calm.jpg",
+  "name": "חוף שקט",
+  "group": "ים וחול",
+  "background": "#F4E7CA",
+  "text": "#2E2620",
+  "accent": "#3E8A8C"
+ },
+ {
+  "id": "sea-above",
+  "file": "backgrounds/sea-above.jpg",
+  "thumb": "backgrounds/thumbs/sea-above.jpg",
+  "name": "ים מלמעלה",
+  "group": "ים וחול",
+  "background": "#50ADAF",
+  "text": "#2E2620",
+  "accent": "#0B3F4C"
+ },
+ {
+  "id": "sea-night",
+  "file": "backgrounds/sea-night.jpg",
+  "thumb": "backgrounds/thumbs/sea-night.jpg",
+  "name": "ים בלילה",
+  "group": "ים וחול",
+  "background": "#00081A",
+  "text": "#F5EEE2",
+  "accent": "#E9C77B"
+ },
+ {
+  "id": "sea-teal",
+  "file": "backgrounds/sea-teal.jpg",
+  "thumb": "backgrounds/thumbs/sea-teal.jpg",
+  "name": "ים טורקיז",
+  "group": "ים וחול",
+  "background": "#F4E2B6",
+  "text": "#2E2620",
+  "accent": "#2B8C83"
+ },
+ {
+  "id": "terrazzo-earth",
+  "file": "backgrounds/terrazzo-earth.jpg",
+  "thumb": "backgrounds/thumbs/terrazzo-earth.jpg",
+  "name": "טרצו אדמה",
+  "group": "טרצו",
+  "background": "#F0E9D5",
+  "text": "#2E2620",
+  "accent": "#B4563A"
+ },
+ {
+  "id": "terrazzo-pastel",
+  "file": "backgrounds/terrazzo-pastel.jpg",
+  "thumb": "backgrounds/thumbs/terrazzo-pastel.jpg",
+  "name": "טרצו פסטל",
+  "group": "טרצו",
+  "background": "#FAEED7",
+  "text": "#2E2620",
+  "accent": "#C9775A"
+ },
+ {
+  "id": "terrazzo-frame",
+  "file": "backgrounds/terrazzo-frame.jpg",
+  "thumb": "backgrounds/thumbs/terrazzo-frame.jpg",
+  "name": "אבנים במסגרת",
+  "group": "טרצו",
+  "background": "#F1E6D6",
+  "text": "#2E2620",
+  "accent": "#A0623E"
+ },
+ {
+  "id": "terrazzo-green",
+  "file": "backgrounds/terrazzo-green.jpg",
+  "thumb": "backgrounds/thumbs/terrazzo-green.jpg",
+  "name": "טרצו ירוק",
+  "group": "טרצו",
+  "background": "#D7D7B2",
+  "text": "#2E2620",
+  "accent": "#5E7A4A"
+ },
+ {
+  "id": "terrazzo-leaf",
+  "file": "backgrounds/terrazzo-leaf.jpg",
+  "thumb": "backgrounds/thumbs/terrazzo-leaf.jpg",
+  "name": "עלה ונקודות",
+  "group": "טרצו",
+  "background": "#F4E9DE",
+  "text": "#2E2620",
+  "accent": "#B86A47"
+ },
+ {
+  "id": "terrazzo-dark",
+  "file": "backgrounds/terrazzo-dark.jpg",
+  "thumb": "backgrounds/thumbs/terrazzo-dark.jpg",
+  "name": "טרצו כהה",
+  "group": "טרצו",
+  "background": "#141415",
+  "text": "#F5EEE2",
+  "accent": "#E8A27C"
+ },
+ {
+  "id": "flowers-side",
+  "file": "backgrounds/flowers-side.jpg",
+  "thumb": "backgrounds/thumbs/flowers-side.jpg",
+  "name": "פרחים בצד",
+  "group": "פרחי בר",
+  "background": "#F7E6C0",
+  "text": "#2E2620",
+  "accent": "#7A5BA6"
+ },
+ {
+  "id": "flowers-bouquet",
+  "file": "backgrounds/flowers-bouquet.jpg",
+  "thumb": "backgrounds/thumbs/flowers-bouquet.jpg",
+  "name": "זר קטן",
+  "group": "פרחי בר",
+  "background": "#F2E5C9",
+  "text": "#2E2620",
+  "accent": "#6E7F45"
+ },
+ {
+  "id": "flowers-color",
+  "file": "backgrounds/flowers-color.jpg",
+  "thumb": "backgrounds/thumbs/flowers-color.jpg",
+  "name": "פרחים צבעוניים",
+  "group": "פרחי בר",
+  "background": "#F7E5C2",
+  "text": "#2E2620",
+  "accent": "#7A5BA6"
+ },
+ {
+  "id": "flowers-branch",
+  "file": "backgrounds/flowers-branch.jpg",
+  "thumb": "backgrounds/thumbs/flowers-branch.jpg",
+  "name": "ענף פורח",
+  "group": "פרחי בר",
+  "background": "#F4E4C5",
+  "text": "#2E2620",
+  "accent": "#A87A22"
+ },
+ {
+  "id": "flowers-wreath",
+  "file": "backgrounds/flowers-wreath.jpg",
+  "thumb": "backgrounds/thumbs/flowers-wreath.jpg",
+  "name": "קשת פרחים",
+  "group": "פרחי בר",
+  "background": "#EEE0C8",
+  "text": "#2E2620",
+  "accent": "#7D6A55"
+ },
+ {
+  "id": "flowers-meadow",
+  "file": "backgrounds/flowers-meadow.jpg",
+  "thumb": "backgrounds/thumbs/flowers-meadow.jpg",
+  "name": "אחו ורוד",
+  "group": "פרחי בר",
+  "background": "#FAE7CD",
+  "text": "#2E2620",
+  "accent": "#B5645C"
+ }
+]

@@ -19,7 +19,7 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* מלא או חסום: ממשיכים בזיכרון */ } };
 
   const uid = () => crypto.randomUUID();
-  window.DEMO_IMG = (file) => db.images[file] || "";
+  window.DEMO_IMG = (file) => db.images[file] || CFG.backgroundImages?.[file] || "";
 
   // ---------- תמונות מופשטות על קנבס ----------
   function hash(str) { let h = 2166136261; for (const c of str) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -122,6 +122,7 @@
   async function route(method, path, body) {
     let m;
     if (method === "GET" && path === "/api/status") return json({ ...CFG.status, claude: true, images: true, demo: true });
+    if (method === "GET" && path === "/api/backgrounds") return json(CFG.backgrounds || []);
     if (method === "GET" && path === "/api/state") { const { images, ...rest } = db; return json(rest); }
 
     if (method === "PUT" && path === "/api/project") { db.project.theme = String(body.theme || "").slice(0, 80); save(); return json(db.project); }

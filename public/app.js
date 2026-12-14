@@ -107,7 +107,9 @@ function inlineInput({ value = "", placeholder = "", saveLabel = "שמירה", o
 const skeleton = (cls = "") => h("div", { class: `skeleton ${cls}`, "aria-hidden": "true" });
 
 // בגרסת ההדגמה (דף ב-claude.ai) התמונות נשמרות בדפדפן ולא בשרת
-const imgUrl = (file) => window.DEMO_IMG?.(file) ?? `/images/${encodeURIComponent(file)}`;
+// רקעים מוכנים יושבים בתיקייה public/backgrounds; תמונות שנוצרו או הועלו יושבות ב-/images
+const imgUrl = (file) => window.DEMO_IMG?.(file) ??
+  (file.startsWith("backgrounds/") ? `/${file}` : `/images/${encodeURIComponent(file)}`);
 const isDemo = () => Boolean(state.status?.demo);
 const GOAL = 20;
 
@@ -163,9 +165,10 @@ function cardEl(card) {
   const d = card.design;
   const el = h("div", {
     class: `card layout-${d.layout}`,
-    style: `background:${d.background};color:${d.text};font-family:'${d.font}',sans-serif;--ts:${d.textSize}`,
+    style: `background:${d.background};color:${d.text};font-family:'${d.font}',sans-serif;--ts:${d.textSize};--fill:${d.background}`,
   });
-  el.append(h("div", { class: "img", style: card.image ? `background-image:url("${imgUrl(card.image.file)}")` : "" }));
+  const isBg = card.image?.file?.startsWith("backgrounds/");
+  el.append(h("div", { class: isBg ? "img is-bg" : "img", style: card.image ? `background-image:url("${imgUrl(card.image.file)}")` : "" }));
   const wrapStyle = d.layout === "full" ? `background:${d.background}E6` : "";
   el.append(
     h("div", { class: "text-wrap", style: wrapStyle },
@@ -523,6 +526,28 @@ function stepDesign() {
   const refresh = () => { w.dirty = true; preview.replaceChildren(cardEl(w.card), h("p", { class: "muted small", style: "text-align:center" }, "כך ייראה הכרטיס")); };
   refresh(); w.dirty = false;
 
+  // הרקעים של היאם: רקעים מוכנים מקנבה. בחירה ברקע קובעת גם צבעים מתאימים ופריסה של רקע מלא.
+  const bgGrid = h("div", { class: "bg-groups" });
+  const usingBackground = () => Boolean(w.card.image?.file?.startsWith("backgrounds/"));
+  function renderBackgrounds() {
+    const groups = new Map();
+    for (const b of state.backgrounds) groups.set(b.group, [...(groups.get(b.group) || []), b]);
+    bgGrid.replaceChildren(...[...groups].map(([group, list]) => h("div", { class: "bg-group" },
+      h("h3", {}, group),
+      h("div", { class: "bg-grid" }, list.map((b) => h("button", {
+        class: `bg-tile ${w.card.image?.file === b.file ? "on" : ""}`, title: b.name, "aria-label": b.name,
+        onclick: () => {
+          w.card.image = { file: b.file, prompt: "", style: "background" };
+          Object.assign(d, { background: b.background, text: b.text, accent: b.accent });
+          d.layout = "bg"; // אפשר לשנות אחר כך לפריסה אחרת
+
+          renderBackgrounds(); renderThumbs(); renderPalettes(); renderLayouts(); refresh();
+        },
+      }, h("img", { src: imgUrl(b.thumb), alt: "", loading: "lazy" }), h("span", {}, b.name)))),
+    )));
+    if (!state.backgrounds.length) bgGrid.replaceChildren(h("span", { class: "muted small" }, "עוד אין רקעים מוכנים."));
+  }
+
   // סגנון
   const styleGrid = h("div", { class: "style-grid" });
   const samples = () => state.db.styleSamples || {};
@@ -655,7 +680,7 @@ function stepDesign() {
   });
 
   // פריסה
-  const LAYOUTS = { top: "תמונה למעלה", full: "תמונה מלאה", frame: "מסגרת" };
+  const LAYOUTS = { bg: "רקע לכל הכרטיס", top: "תמונה למעלה", full: "תמונה מלאה ותיבה", frame: "מסגרת" };
   const layouts = h("div", { class: "chips" });
   function renderLayouts() {
     layouts.replaceChildren(...Object.entries(LAYOUTS).map(([k, label]) => h("button", {
@@ -663,7 +688,7 @@ function stepDesign() {
     }, label)));
   }
 
-  renderStyles(); renderThumbs(); renderIdeas(); renderPalettes(); renderFonts(); renderLayouts();
+  renderBackgrounds(); renderStyles(); renderThumbs(); renderIdeas(); renderPalettes(); renderFonts(); renderLayouts();
 
   return h("div", { class: "stack" },
     h("div", { class: "design-layout" },
@@ -671,10 +696,13 @@ function stepDesign() {
         h("h2", {}, "העיצוב של היאם"),
         !S.images && h("div", { class: "note" }, "אין מפתח ליצירת תמונות, אבל אפשר להעלות תמונה מהמחשב (למשל מקנבה)."),
         h("details", { class: "section", open: true },
-          h("summary", {}, "1. סגנון התמונה"),
+          h("summary", {}, "1. הרקעים של היאם"),
+          bgGrid),
+        h("details", { class: "section", open: !usingBackground() },
+          h("summary", {}, "2. או תמונה חדשה: סגנון"),
           h("div", { class: "stack" }, styleGrid, samplesBtn)),
-        h("details", { class: "section", open: true },
-          h("summary", {}, "2. התמונה"),
+        h("details", { class: "section", open: !usingBackground() },
+          h("summary", {}, "3. או תמונה חדשה: התמונה"),
           h("div", { class: "stack" },
             h("div", { class: "row" }, S.claude && ideasBtn,
               h("button", { class: "btn ghost", onclick: () => upload.click() }, "העלאת תמונה מהמחשב"), upload),
@@ -682,13 +710,13 @@ function stepDesign() {
             h("div", { class: "row", style: "align-items:flex-start" }, h("div", { style: "flex:1" }, custom), customBtn),
             thumbs)),
         h("details", { class: "section", open: true },
-          h("summary", {}, "3. צבעים"),
+          h("summary", {}, "4. צבעים"),
           h("div", { class: "stack" }, palettes, pickers)),
         h("details", { class: "section", open: true },
-          h("summary", {}, "4. גופן"),
+          h("summary", {}, "5. גופן"),
           h("div", { class: "stack" }, fonts, h("label", { class: "row small" }, "גודל הטקסט", size))),
         h("details", { class: "section", open: true },
-          h("summary", {}, "5. פריסה"),
+          h("summary", {}, "6. פריסה"),
           layouts),
       ),
       preview,
@@ -865,7 +893,9 @@ async function printBooklet() {
 // ---------- התחלה ----------
 (async function init() {
   try {
-    [state.status, state.db] = await Promise.all([api("GET", "/api/status"), api("GET", "/api/state")]);
+    [state.status, state.db, state.backgrounds] = await Promise.all([
+      api("GET", "/api/status"), api("GET", "/api/state"), api("GET", "/api/backgrounds").catch(() => []),
+    ]);
   } catch {
     document.getElementById("app").textContent = "השרת לא זמין. האם הפעלתם את npm start?";
     return;

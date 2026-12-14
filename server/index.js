@@ -24,7 +24,8 @@ const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res)).catch(nex
 const str = (v, max = 4000) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const transcriptOf = (v) =>
   Array.isArray(v) ? v.slice(0, 30).map((t) => ({ q: str(t?.q, 500), a: str(t?.a, 2000) })) : [];
-const SAFE_FILE = /^[0-9a-f-]{36}\.(png|jpg|jpeg|webp)$/;
+// תמונה שנוצרה או הועלתה (data/images), או רקע מוכן מהגלריה (public/backgrounds)
+const SAFE_FILE = /^(?:[0-9a-f-]{36}\.(?:png|jpg|jpeg|webp)|backgrounds\/[a-z0-9-]+\.jpg)$/;
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
 // ---------- מצב ----------
@@ -42,6 +43,12 @@ app.get("/api/status", (req, res) => {
 });
 
 app.get("/api/state", (req, res) => res.json(store.get()));
+
+// הרקעים המוכנים (מקנבה). הרשימה והקבצים נמצאים ב-public/backgrounds
+app.get("/api/backgrounds", wrap(async (req, res) => {
+  const file = path.join(here, "..", "public", "backgrounds", "backgrounds.json");
+  res.json(JSON.parse(await fs.readFile(file, "utf8").catch(() => "[]")));
+}));
 
 // ---------- נושא-העל של הפרויקט ----------
 app.put("/api/project", wrap(async (req, res) => {
@@ -88,7 +95,7 @@ function cleanCard(body, existing = {}) {
       text: HEX.test(d.text) ? d.text : prev.text || "#2B2B2B",
       accent: HEX.test(d.accent) ? d.accent : prev.accent || "#C8694B",
       font: FONTS.includes(d.font) ? d.font : prev.font || "Heebo",
-      layout: ["top", "full", "frame"].includes(d.layout) ? d.layout : prev.layout || "top",
+      layout: ["bg", "top", "full", "frame"].includes(d.layout) ? d.layout : prev.layout || "top",
       textSize: Math.min(1.6, Math.max(0.6, Number(d.textSize) || prev.textSize || 1)),
     },
     status: ["draft", "approved"].includes(body?.status) ? body.status : existing.status || "draft",
